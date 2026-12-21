@@ -1,0 +1,18 @@
+{
+  "name": "거지를 못 면할 상 — 소비 관상 가계부",
+  "short_name": "거지를 못 면할 상",
+  "description": "카드 문자만 붙여넣으면 이번 달 소비 관상이 쾅! 거지 팩폭과 부자 되는 상 조언까지, 웃다가 절약하는 가계부.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#181134",
+  "background_color": "#f0e4cd",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
