@@ -177,6 +177,7 @@ svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .remark{margin:15px 0 0;padding:13px 15px 14px;border-radius:15px;background:rgba(36,26,47,.06)}
 .remark-who{display:block;font-size:12.5px;font-weight:800;color:var(--sh-seal);letter-spacing:.01em}
 .remark p{margin-top:4px;font-size:17px;font-weight:800;line-height:1.52;color:var(--sh-ink);word-break:keep-all}
+.remark .remark-good{margin-top:9px;padding-top:9px;border-top:1px dashed rgba(36,26,47,.24);font-size:14px;font-weight:700;line-height:1.55;color:var(--jade);word-break:keep-all}
 
 .sheet-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px;padding-top:13px;border-top:1px dashed rgba(36,26,47,.26)}
 .sheet-stats div{min-width:0}
@@ -287,14 +288,27 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
 .waste-amt{font-family:var(--mono);font-size:14.5px;font-weight:700;white-space:nowrap}
 .waste-pct{margin-top:1px;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 
-.cat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .chip{
-  min-height:44px;padding:4px 2px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--field);
-  display:flex;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;white-space:nowrap;
+  min-height:50px;padding:5px 3px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--field);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-size:11.5px;font-weight:700;line-height:1.2;white-space:nowrap;min-width:0;overflow:hidden;
   transition:background .12s ease, color .12s ease, border-color .12s ease, transform .08s ease;
 }
+.chip .c-emoji{font-size:15px;line-height:1.1}
+.chip .c-name{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .chip:active{transform:scale(.97)}
 .chip[aria-pressed="true"]{background:var(--seal);color:var(--seal-ink);border-color:var(--seal)}
+.filter-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.f-chip{
+  min-height:42px;padding:6px 11px;border-radius:99px;border:1.5px solid var(--line-2);background:var(--field);color:var(--text);
+  display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;white-space:nowrap;max-width:100%;
+  transition:background .12s ease, color .12s ease, border-color .12s ease, transform .08s ease;
+}
+.f-chip:active{transform:scale(.97)}
+.f-chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.f-chip .f-n{font-size:11.5px;font-weight:800;opacity:.8}
+.f-chip .f-amt{font-family:var(--mono);font-size:11.5px;font-weight:700;opacity:.85}
 .form-row{margin-top:12px}
 .hint{margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.5}
 
@@ -524,7 +538,8 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
 }
 
 @media (max-width:360px){
-  .chip{font-size:11px;gap:2px}
+  .chip{font-size:10.5px;gap:1px;min-height:48px}
+  .f-chip{font-size:12px;padding:6px 9px}
   .p-name{font-size:14px}
   .sheet{padding:18px 14px 16px}
 }
@@ -601,6 +616,7 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
           <blockquote class="remark">
             <span class="remark-who" id="remarkWho">🔮 기본 관상가</span>
             <p id="remarkText"></p>
+            <p class="remark-good" id="remarkGood" hidden></p>
           </blockquote>
 
           <div class="sheet-stats">
@@ -709,6 +725,7 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
             <h2 id="listTitle">이번 달 지출 내역 <span id="itemCount"></span></h2>
             <span class="tag-sample" id="sampleTag" hidden>예시 데이터</span>
           </div>
+          <div class="filter-chips" id="filterChips" role="group" aria-label="카테고리 필터"></div>
           <div id="itemList"></div>
         </section>
 
@@ -1004,17 +1021,41 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
 
   /* ================= 기준 데이터 ================= */
   var CATS = [
-    {name:'배달·외식', emoji:'🍗', waste:true,  color:'#d9502a'},
-    {name:'카페·간식', emoji:'☕', waste:true,  color:'#cf9626'},
-    {name:'편의점',    emoji:'🏪', waste:true,  color:'#7a9c3f'},
-    {name:'쇼핑',      emoji:'🛍️', waste:true,  color:'#8656cf'},
-    {name:'교통',      emoji:'🚌', waste:false, color:'#3d84c6'},
-    {name:'고정비',    emoji:'🧾', waste:false, color:'#6a6076'},
-    {name:'취미·여가', emoji:'🎮', waste:true,  color:'#cf5a86'},
-    {name:'기타',      emoji:'📦', waste:false, color:'#9a8f7d'}
+    {name:'식비·장보기',   emoji:'🛒', waste:false, good:false, color:'#2e9b6b'},
+    {name:'배달·외식',     emoji:'🍗', waste:true,  good:false, color:'#d9502a'},
+    {name:'카페·간식',     emoji:'☕', waste:true,  good:false, color:'#cf9626'},
+    {name:'편의점',        emoji:'🏪', waste:true,  good:false, color:'#7a9c3f'},
+    {name:'생필품',        emoji:'🧴', waste:false, good:false, color:'#1f9bb5'},
+    {name:'쇼핑·의류',     emoji:'🛍️', waste:true,  good:false, color:'#8656cf'},
+    {name:'뷰티·미용',     emoji:'💄', waste:true,  good:false, color:'#de5a9a'},
+    {name:'주거·공과금',   emoji:'🏠', waste:false, good:false, color:'#6a6076'},
+    {name:'통신·구독',     emoji:'📱', waste:false, good:false, color:'#5c6fc7'},
+    {name:'교통·차량',     emoji:'🚌', waste:false, good:false, color:'#2f6f9e'},
+    {name:'의료·건강',     emoji:'🏥', waste:false, good:false, color:'#c94f4f'},
+    {name:'용돈',          emoji:'💵', waste:false, good:true,  color:'#27855a'},
+    {name:'기부·후원',     emoji:'💛', waste:false, good:true,  color:'#e3a51a'},
+    {name:'경조사·선물',   emoji:'🎁', waste:false, good:true,  color:'#c0623f'},
+    {name:'교육·자기계발', emoji:'📚', waste:false, good:true,  color:'#7d6b2f'},
+    {name:'취미·여가',     emoji:'🎮', waste:true,  good:false, color:'#cf5a86'},
+    {name:'금융·저축',     emoji:'🏦', waste:false, good:true,  color:'#7b5ea7'},
+    {name:'기타',          emoji:'📦', waste:false, good:false, color:'#9a8f7d'}
   ];
   var CAT = {};
   CATS.forEach(function(c){ CAT[c.name] = c; });
+
+  /* 옛 8종 카테고리로 저장된 지출을 새 18종으로 안전하게 해석 (저장 원본은 로드 시 덮어쓰지 않음) */
+  var OLD_CAT_ALIAS = { '쇼핑':'쇼핑·의류', '교통':'교통·차량' };
+  var SUB_RE = /넷플|유튜브|프리미엄|구독|멤버십|통신|skt|\bkt\b|lg.?u|유플러스|클라우드|스포티|티빙|왓챠|쿠팡플레이|디즈니|음악|정기구독|알뜰폰|요금제|와이파이/i;
+  function normalizeCat(cat, desc){
+    var c = String(cat == null ? '' : cat).trim();
+    if (CAT[c]) return c;
+    if (c === '고정비') return SUB_RE.test(String(desc || '')) ? '통신·구독' : '주거·공과금';
+    if (OLD_CAT_ALIAS[c]) return OLD_CAT_ALIAS[c];
+    return '기타';
+  }
+  function itemCatName(it){ return normalizeCat(it && it.cat, it && it.desc); }
+  /* 착한·필수 소비로 칭찬해 줄 카테고리 (기부·후원, 용돈, 경조사·선물, 교육·자기계발, 금융·저축 + 의료·건강) */
+  var PRAISE_CATS = { '기부·후원':true, '용돈':true, '경조사·선물':true, '교육·자기계발':true, '금융·저축':true, '의료·건강':true };
 
   var TIERS = [
     {min:80, key:'rich',  name:'천상 부자상',   emoji:'👑', color:'#1c6e52'},
@@ -1097,16 +1138,16 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
     }
     var first = ymdOf(new Date(y, m, 1));
     return [
-      {id:'s01', desc:'월세·관리비',        amount:780000, cat:'고정비',    date:first},
-      {id:'s02', desc:'통신비',            amount:78000,  cat:'고정비',    date:dayOf(18)},
-      {id:'s03', desc:'넷플릭스·유튜브',     amount:25000,  cat:'고정비',    date:dayOf(16)},
-      {id:'s04', desc:'배달의민족 치킨',     amount:28500,  cat:'배달·외식', date:dayOf(2)},
-      {id:'s05', desc:'쿠팡이츠 마라탕',     amount:29800,  cat:'배달·외식', date:dayOf(4)},
-      {id:'s06', desc:'배달의민족 초밥',     amount:38000,  cat:'배달·외식', date:dayOf(7)},
-      {id:'s07', desc:'스타벅스·메가커피',   amount:14500,  cat:'카페·간식', date:dayOf(1)},
-      {id:'s08', desc:'무신사 패딩',         amount:189000, cat:'쇼핑',      date:dayOf(9)},
-      {id:'s09', desc:'쿠팡 가습기',         amount:89000,  cat:'쇼핑',      date:dayOf(6)},
-      {id:'s10', desc:'지그재그 니트',       amount:96000,  cat:'쇼핑',      date:dayOf(11)}
+      {id:'s01', desc:'월세·관리비',        amount:780000, cat:'주거·공과금', date:first},
+      {id:'s02', desc:'통신비',            amount:78000,  cat:'통신·구독',  date:dayOf(18)},
+      {id:'s03', desc:'넷플릭스·유튜브',     amount:25000,  cat:'통신·구독',  date:dayOf(16)},
+      {id:'s04', desc:'배달의민족 치킨',     amount:28500,  cat:'배달·외식',  date:dayOf(2)},
+      {id:'s05', desc:'쿠팡이츠 마라탕',     amount:29800,  cat:'배달·외식',  date:dayOf(4)},
+      {id:'s06', desc:'배달의민족 초밥',     amount:38000,  cat:'배달·외식',  date:dayOf(7)},
+      {id:'s07', desc:'스타벅스·메가커피',   amount:14500,  cat:'카페·간식',  date:dayOf(1)},
+      {id:'s08', desc:'무신사 패딩',         amount:189000, cat:'쇼핑·의류',  date:dayOf(9)},
+      {id:'s09', desc:'쿠팡 가습기',         amount:89000,  cat:'쇼핑·의류',  date:dayOf(6)},
+      {id:'s10', desc:'지그재그 니트',       amount:96000,  cat:'쇼핑·의류',  date:dayOf(11)}
     ];
   }
 
@@ -1117,6 +1158,7 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
     persona: 'observer',
     hasSaved: false,
     formCat: CATS[0].name,
+    filterCat: 'all',
     tab: 'fortune',
     stats: null,
     parsed: [],
@@ -1151,7 +1193,10 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
             if (!raw) return;
             try{
               var it = JSON.parse(raw);
-              if (it && typeof it.amount === 'number' && it.id) loaded.push(it);
+              if (it && typeof it.amount === 'number' && it.id){
+                it.cat = normalizeCat(it.cat, it.desc);   // 메모리에서만 새 카테고리로 변환
+                loaded.push(it);
+              }
             }catch(e){}
           });
           state.items = loaded;
@@ -1216,15 +1261,24 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
     var ratio = budget > 0 ? spent / budget : (spent > 0 ? 2 : 0);
 
     var byCat = {};
-    items.forEach(function(i){ byCat[i.cat] = (byCat[i.cat] || 0) + i.amount; });
+    items.forEach(function(i){
+      var cn = itemCatName(i);
+      byCat[cn] = (byCat[cn] || 0) + i.amount;
+    });
     var cats = CATS.map(function(c){
-      return {name:c.name, emoji:c.emoji, color:c.color, waste:c.waste, amount:byCat[c.name] || 0};
+      return {name:c.name, emoji:c.emoji, color:c.color, waste:c.waste, good:!!c.good, amount:byCat[c.name] || 0};
     }).filter(function(c){ return c.amount > 0; }).map(function(c){
       c.pct = spent > 0 ? c.amount / spent * 100 : 0;
       return c;
     }).sort(function(a,b){ return b.amount - a.amount; });
 
-    var wasteItems = items.filter(function(i){ return CAT[i.cat] && CAT[i.cat].waste; })
+    var goodCats = CATS.filter(function(c){ return PRAISE_CATS[c.name] && byCat[c.name] > 0; }).map(function(c){
+      return {name:c.name, emoji:c.emoji, color:c.color, amount:byCat[c.name]};
+    }).sort(function(a,b){ return b.amount - a.amount; });
+    var goodTotal = 0;
+    goodCats.forEach(function(c){ goodTotal += c.amount; });
+
+    var wasteItems = items.filter(function(i){ var c = CAT[itemCatName(i)]; return c && c.waste; })
       .slice().sort(function(a,b){ return b.amount - a.amount; });
     var wasteTotal = 0;
     wasteItems.forEach(function(i){ wasteTotal += i.amount; });
@@ -1237,7 +1291,8 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
       items: items, budget: budget, spent: spent, remaining: remaining,
       daysLeft: daysLeft, todayDay: todayDay, dailyLimit: dailyLimit,
       todaySpent: todaySpent, todayLeft: todayLeft, ratio: ratio,
-      cats: cats, wasteItems: wasteItems, wasteTotal: wasteTotal, wasteShare: wasteShare,
+      cats: cats, goodCats: goodCats, goodTotal: goodTotal,
+      wasteItems: wasteItems, wasteTotal: wasteTotal, wasteShare: wasteShare,
       prob: prob, tier: tier
     };
   }
@@ -1258,7 +1313,7 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
   function buildTipCores(stats){
     var cores = [];
     function itemsOfCat(name){
-      return stats.items.filter(function(i){ return i.cat === name; });
+      return stats.items.filter(function(i){ return itemCatName(i) === name; });
     }
     function sum(list){ var s = 0; list.forEach(function(i){ s += i.amount; }); return s; }
 
@@ -1272,7 +1327,7 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
         gain:gainText(stats, stats.spent - delSave), tag:'약 ' + won(delSave) + ' 절약', impact:delSave});
     }
 
-    var shop = itemsOfCat('쇼핑');
+    var shop = itemsOfCat('쇼핑·의류');
     if (shop.length){
       var shopTotal = sum(shop);
       var top = shop.slice().sort(function(a,b){ return b.amount - a.amount; })[0];
@@ -1290,27 +1345,25 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
         gain:gainText(stats, stats.spent - cafeSave), tag:'약 ' + won(cafeSave) + ' 절약', impact:cafeSave});
     }
 
-    var fixed = itemsOfCat('고정비');
-    if (fixed.length){
-      var fixedTotal = sum(fixed);
-      var subs = fixed.filter(function(i){
-        return /(넷플|유튜브|구독|멤버십|프리미엄|스포티|티빙|왓챠|플레이|음악|클라우드|정기)/.test(i.desc);
-      });
-      if (subs.length){
-        var subTotal = sum(subs);
-        var cheapest = subs.slice().sort(function(a,b){ return a.amount - b.amount; })[0];
-        cores.push({kind:'fixed', line:'고정비 ' + won(fixedTotal) + ' 중 구독 ' + subs.length + '건이 ' + won(subTotal) + '.',
-          move:'안 보는 \'' + cheapest.desc + '\' 하나만 끊으면', save:cheapest.amount,
-          tag:'매달 ' + won(cheapest.amount) + ' 절약', impact:cheapest.amount});
-      } else {
-        var largest = fixed.slice().sort(function(a,b){ return b.amount - a.amount; })[0];
-        var nonRent = Math.max(0, fixedTotal - largest.amount);
-        var fixedSave = Math.max(1000, Math.round(nonRent * 0.15 / 100) * 100);
-        var fixedPct = stats.budget > 0 ? pct1(fixedTotal / stats.budget * 100) : '0';
-        cores.push({kind:'fixed', line:'고정비 ' + won(fixedTotal) + '은 예산의 ' + fixedPct + '%.',
-          move:'월세를 뺀 ' + won(nonRent) + ' 중 요금제 하나만 낮추면', save:fixedSave,
-          tag:'매달 ' + won(fixedSave) + ' 절약', impact:fixedSave});
-      }
+    var subs = itemsOfCat('통신·구독');
+    if (subs.length){
+      var subsTotal = sum(subs);
+      var cheapest = subs.slice().sort(function(a,b){ return a.amount - b.amount; })[0];
+      cores.push({kind:'subs', line:'통신·구독 ' + won(subsTotal) + ' ' + subs.length + '건 중 제일 싼 게 \'' + cheapest.desc + '\'.',
+        move:'안 보는 구독 하나만 끊으면', save:cheapest.amount,
+        tag:'매달 ' + won(cheapest.amount) + ' 절약', impact:cheapest.amount});
+    }
+
+    var housing = itemsOfCat('주거·공과금');
+    if (housing.length){
+      var houseTotal = sum(housing);
+      var largest = housing.slice().sort(function(a,b){ return b.amount - a.amount; })[0];
+      var nonRent = Math.max(0, houseTotal - largest.amount);
+      var houseSave = Math.max(1000, Math.round(nonRent * 0.15 / 100) * 100);
+      var housePct = stats.budget > 0 ? pct1(houseTotal / stats.budget * 100) : '0';
+      cores.push({kind:'housing', line:'주거·공과금 ' + won(houseTotal) + '은 예산의 ' + housePct + '%.',
+        move:'월세를 뺀 ' + won(nonRent) + ' 중 한 가지 요금만 아끼면', save:houseSave,
+        tag:'매달 ' + won(houseSave) + ' 절약', impact:houseSave});
     }
 
     if (stats.remaining > 0 && stats.dailyLimit > 0 && stats.spent > 0){
@@ -1346,10 +1399,10 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
       return {title:'배달 기운을 끊어라', body:('관상에 배달 기운이 가득하네요. 배달·외식에 ' + won(c.total) + '(' + c.n + '건). ' + c.act + ' 약 ' + won(c.save) + '이 남아요. ' + c.gain).trim()};
     }
     if (c.kind === 'shop'){
-      if (pid === 'boss')   return {title:'24시간 장바구니 규칙', body:('쇼핑 ' + won(c.total) + '? \'' + c.topName + '\' ' + won(c.topAmt) + '는 뭐가 급해서 질렀냐. 결제 전 하루 묵혔다가 참으면 ' + won(c.save) + '은 남는다! ' + c.gain).trim()};
-      if (pid === 'mom')    return {title:'장바구니엔 하루 묵혀라', body:('\'' + c.topName + '\' ' + won(c.topAmt) + '… 쇼핑에 ' + won(c.total) + '이나 썼구나. 장바구니에 하루 묵혔다가 안 사면 ' + won(c.save) + '은 안 써도 됐다. ' + c.gain).trim()};
-      if (pid === 'reaper') return {title:'…충동은 짧고 청구서는 길다', body:('…\'' + c.topName + '\' ' + won(c.topAmt) + ', 쇼핑 ' + won(c.total) + '. 하루 묵혔다가 참으면 ' + won(c.save) + '의 명을 살릴 수 있다. ' + c.gain).trim()};
-      return {title:'장바구니에 하루 재워라', body:('쇼핑에 ' + won(c.total) + '(' + c.n + '건). 최대는 \'' + c.topName + '\' ' + won(c.topAmt) + '이에요. 결제 전 하루 장바구니에 재워 두고 안 사면 약 ' + won(c.save) + '이 남아요. ' + c.gain).trim()};
+      if (pid === 'boss')   return {title:'24시간 장바구니 규칙', body:('쇼핑·의류 ' + won(c.total) + '? \'' + c.topName + '\' ' + won(c.topAmt) + '는 뭐가 급해서 질렀냐. 결제 전 하루 묵혔다가 참으면 ' + won(c.save) + '은 남는다! ' + c.gain).trim()};
+      if (pid === 'mom')    return {title:'장바구니엔 하루 묵혀라', body:('\'' + c.topName + '\' ' + won(c.topAmt) + '… 쇼핑·의류에 ' + won(c.total) + '이나 썼구나. 장바구니에 하루 묵혔다가 안 사면 ' + won(c.save) + '은 안 써도 됐다. ' + c.gain).trim()};
+      if (pid === 'reaper') return {title:'…충동은 짧고 청구서는 길다', body:('…\'' + c.topName + '\' ' + won(c.topAmt) + ', 쇼핑·의류 ' + won(c.total) + '. 하루 묵혔다가 참으면 ' + won(c.save) + '의 명을 살릴 수 있다. ' + c.gain).trim()};
+      return {title:'장바구니에 하루 재워라', body:('쇼핑·의류에 ' + won(c.total) + '(' + c.n + '건). 최대는 \'' + c.topName + '\' ' + won(c.topAmt) + '이에요. 결제 전 하루 장바구니에 재워 두고 안 사면 약 ' + won(c.save) + '이 남아요. ' + c.gain).trim()};
     }
     if (c.kind === 'cafe'){
       if (pid === 'boss')   return {title:'커피값도 월급이다', body:('카페·간식 ' + won(c.total) + ', 커피 ' + c.cups + '잔 마셨다. 이틀에 한 잔만 마셔라. ' + won(c.save) + '은 남는다. ' + c.gain).trim()};
@@ -1357,8 +1410,8 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
       if (pid === 'reaper') return {title:'…한 잔의 대가', body:('…커피 ' + c.cups + '잔, ' + won(c.total) + '. 이틀에 한 잔이면 ' + won(c.save) + '을 챙긴다. ' + c.gain).trim()};
       return {title:'커피 잔 수를 세어라', body:('카페·간식에 ' + won(c.total) + '(커피 ' + c.cups + '잔 값). 남은 기간 이틀에 한 번만 마시면 약 ' + won(c.save) + '이 남아요. ' + c.gain).trim()};
     }
-    if (c.kind === 'fixed'){
-      if (pid === 'boss')   return {title:'안 쓰는 구독은 당장 해지해', body:(c.line + ' ' + c.move + ' 매달 ' + won(c.save) + '이 남는다! 안 하면 내가 해지해 버린다.').trim()};
+    if (c.kind === 'fixed' || c.kind === 'subs' || c.kind === 'housing'){
+      if (pid === 'boss')   return {title: c.kind === 'housing' ? '공과금도 내가 본다' : '안 쓰는 구독은 당장 해지해', body:(c.line + ' ' + c.move + ' 매달 ' + won(c.save) + '이 남는다! 안 하면 내가 해지해 버린다.').trim()};
       if (pid === 'mom')    return {title:'안 쓰는 구독은 끊어라', body:(c.line + ' ' + c.move + ' 매달 ' + won(c.save) + ', 1년이면 ' + won(c.save*12) + '이야. 아까워서 못 참아.').trim()};
       if (pid === 'reaper') return {title:'…새는 구독, 새는 명', body:('…' + c.line + ' ' + c.move + ' 매달 ' + won(c.save) + '씩 새어 나간다. 1년이면 ' + won(c.save*12) + '의 수명이다.').trim()};
       return {title:'새는 구독을 막아라', body:(c.line + ' ' + c.move + ' 매달 ' + won(c.save) + ', 1년이면 ' + won(c.save*12) + '이에요.').trim()};
@@ -1378,7 +1431,7 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
     if (c.kind === 'daily'){
       var obs, boss, mom, reaper;
       if (c.over){
-        obs = '이미 예산을 ' + won(c.overAmt) + ' 초과했어요. 남은 ' + c.days + '일, 하루 평균 ' + won(c.cut) + '씩 줄여야 해요. 배달·카페·쇼핑은 0원 모드로.';
+        obs = '이미 예산을 ' + won(c.overAmt) + ' 초과했어요. 남은 ' + c.days + '일, 하루 평균 ' + won(c.cut) + '씩 줄여야 해요. 배달·카페·쇼핑·의류는 0원 모드로.';
         boss = '예산을 ' + won(c.overAmt) + '이나 초과했다! 남은 ' + c.days + '일 동안 하루 ' + won(c.cut) + '씩 줄여라. 당장!';
         mom = '아이고, 예산을 ' + won(c.overAmt) + '이나 넘었구나… 남은 ' + c.days + '일 동안 하루 ' + won(c.cut) + '씩 아껴야 해.';
         reaper = '…예산을 ' + won(c.overAmt) + ' 초과했다. 남은 ' + c.days + '일, 하루 ' + won(c.cut) + '씩 깎여 나간다.';
@@ -1402,17 +1455,30 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
 
   /* ================= 문자 파서 ================= */
   var CAT_RULES = [
-    ['고정비',    /넷플|유튜브|프리미엄|구독|멤버십|통신|skt|lg.?u|유플러스|\bkt\b|헬스|관리비|월세|보험|전기|가스|수도|인터넷|스포티|티빙|왓챠|쿠팡플레이|클라우드|정기/i],
-    ['배달·외식', /배달|배민|배달의민족|쿠팡이츠|요기요|치킨|피자|족발|보쌈|마라탕|초밥|떡볶이|중식|식당|김밥|분식|버거|맥도날드|롯데리아|서브웨이|삼겹|고기|샐러드|토스트|국밥|냉면|파스타/i],
-    ['카페·간식', /스타벅스|투썸|메가커피|빽다방|컴포즈|이디야|카페|커피|베이커리|빵|케이크|디저트|도넛|아이스크림|배스킨|와플|빙수|간식|던킨|크리스피/i],
-    ['편의점',    /편의점|gs25|\bcu\b|씨유|세븐일레븐|이마트24|미니스톱/i],
-    ['교통',      /택시|카카오t|지하철|버스|교통|주유|칼텍스|sk에너지|s-oil|ktx|srt|코레일|하이패스|통행료|주차|티머니/i],
-    ['취미·여가', /영화|cgv|메가박스|롯데시네마|pc방|노래방|게임|스팀|플레이스테이션|도서|교보문고|예스24|알라딘|공연|전시|볼링|당구|필라테스|요가|수영|등산|캠핑|취미|여가/i],
-    ['쇼핑',      /무신사|지그재그|쿠팡|네이버쇼핑|올리브영|다이소|이마트|홈플러스|마트|백화점|패딩|니트|신발|화장품|가습기|11번가|위메프|아마존|유니클로|자라|h&m|abc마트|쇼핑|옷/i]
+    ['기부·후원',     /기부|후원|헌금|십일조|모금|적십자|유니세프|월드비전|초록우산|굿네이버스|세이브더칠드런|성금|자선|나눔|정기기부|정기후원/i],
+    ['용돈',          /용돈|생활비 송금|부모님 송금|자녀 송금|가족 송금/i],
+    ['경조사·선물',   /축의금|조의금|부의금|경조사|선물|명절|생일|돌잔치|결혼식|장례|문상|답례품|상조|웨딩|기념일/i],
+    ['생필품',        /다이소|휴지|세제|샴푸|생활용품|치약|물티슈|칫솔|비누|섬유유연제|세탁세제|청소용품|수세미|쓰레기봉투|건전지|면도|생리대|기저귀|화장지|키친타월|주방용품|빨래방/i],
+    ['뷰티·미용',     /올리브영|화장품|미용실|네일|피부과|선크림|스킨|로션|향수|메이크업|립스틱|쿠션|파우더|헤어샵|염색|펌|왁싱|에스테틱|뷰티|세럼|앰플|마스크팩|클렌징/i],
+    ['통신·구독',     /넷플|유튜브|프리미엄|구독|멤버십|통신|skt|\bkt\b|lg.?u|유플러스|클라우드|스포티|티빙|왓챠|쿠팡플레이|디즈니|애플\s?tv|웨이브|알뜰폰|요금제|와이파이|정기구독|음악/i],
+    ['주거·공과금',   /월세|관리비|전기|가스|수도|인터넷|난방|공과금|주거|임대|한국전력|상하수도|아파트|주택|보일러|전기세|전기요금|도시가스/i],
+    ['의료·건강',     /병원|약국|치과|한의원|영양제|보험|의원|클리닉|진료|처방|스케일링|건강검진|검진|물리치료|정형외과|내과|이비인후과|안과|산부인과|소아과|응급실|약사|비타민|유산균|홍삼|한약/i],
+    ['교육·자기계발', /학원|강의|책(?!상)|도서|시험|클래스|교재|인강|수강|과외|학습|스터디|독서|교보문고|예스24|알라딘|영어|자격증|토익|세미나|특강/i],
+    ['식비·장보기',   /이마트(?!24)|홈플러스|롯데마트|하나로마트|농협마트|코스트코|마트(?!24)|장보기|장본|식재료|식료품|재료|반찬|정육|축산|수산|청과|야채|채소|과일|쌀|김치|컬리|오아시스|쓱|ssg|식비|장봐|슈퍼|정육점|생선|두부|계란|달걀|우유/i],
+    ['배달·외식',     /배달|배민|배달의민족|쿠팡이츠|요기요|치킨|피자|족발|보쌈|마라탕|초밥|떡볶이|중식|식당|김밥|분식|버거|맥도날드|롯데리아|서브웨이|삼겹|고기|샐러드|토스트|국밥|냉면|파스타|한식|일식|양식|밥집|호프|주점|술집|짜장|짬뽕|탕수육|만두|우동|라멘|돈까스|스시|횟집|삼계탕|찜닭|닭갈비|곱창|순대|국수|칼국수|해장국|설렁탕|감자탕|부대찌개|김치찌개|된장찌개|백반|볶음면|이자카야|외식/i],
+    ['카페·간식',     /스타벅스|투썸|메가커피|빽다방|컴포즈|이디야|카페|커피|베이커리|빵|케이크|디저트|도넛|아이스크림|배스킨|와플|빙수|간식|던킨|크리스피|스무디|주스|마카롱|젤라또|파리바게뜨|뚜레쥬르|성심당|폴바셋|커피빈|할리스|탐앤탐스|파스쿠찌|엔제리너스|초코|쿠키|브라우니/i],
+    ['편의점',        /편의점|gs25|씨유|세븐일레븐|이마트24|emart24|미니스톱|\bcu\b/i],
+    ['교통·차량',     /택시|카카오t|지하철|버스|교통|주유|칼텍스|sk에너지|s-oil|ktx|srt|코레일|하이패스|통행료|주차|티머니|기차|열차|고속버스|시외버스|항공|비행기|주유소|엔진오일|정비|세차|자동차|차량|렌터카|쏘카|킥보드/i],
+    ['취미·여가',     /영화|cgv|메가박스|롯데시네마|pc방|노래방|게임|스팀|플레이스테이션|공연|전시|볼링|당구|필라테스|요가|수영|등산|캠핑|취미|여가|헬스|운동(?!화)|여행|숙박|호텔|리조트|골프|낚시|자전거|클라이밍|스키|테니스|배드민턴|놀이공원|에버랜드|롯데월드|콘서트|뮤지컬|연극|아쿠아리움/i],
+    ['금융·저축',     /적금|투자|카드대금|대출|이자(?!카야)|수수료|예금|펀드|주식|etf|\bisa\b|연금|청약|환전|연회비|원리금|배당|코인|비트코인|증권|은행|송금/i],
+    ['쇼핑·의류',     /무신사|지그재그|쿠팡|네이버쇼핑|패딩|니트|신발|운동화|가습기|11번가|위메프|아마존|유니클로|자라|h&m|abc마트|쇼핑|옷|의류|백화점|면세점|명품|가방|구두|스니커즈|티셔츠|바지|코트|자켓|점퍼|원피스|블라우스|셔츠|양말|속옷|모자|장갑|목도리|선글라스|액세서리|잡화|가전|전자제품|인테리어|가구|커튼|이불|베개|매트리스|조명/i]
   ];
+  var STORE_RE = /gs25|\bcu\b|씨유|세븐일레븐|이마트24|emart24|미니스톱/i;
   function inferCat(text){
+    var s = String(text || '');
+    if (STORE_RE.test(s)) return '편의점';
     for (var i=0;i<CAT_RULES.length;i++){
-      if (CAT_RULES[i][1].test(text)) return CAT_RULES[i][0];
+      if (CAT_RULES[i][1].test(s)) return CAT_RULES[i][0];
     }
     return '기타';
   }
@@ -1500,7 +1566,7 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
   var $ = function(id){ return document.getElementById(id); };
   var elSheet = $('sheet'), elStamp = $('stamp'), elStampEmoji = $('stampEmoji'), elStampGrade = $('stampGrade');
   var elProbNum = $('probNum'), elGauge = $('gauge'), elGaugeFill = $('gaugeFill');
-  var elRemarkWho = $('remarkWho'), elRemarkText = $('remarkText');
+  var elRemarkWho = $('remarkWho'), elRemarkText = $('remarkText'), elRemarkGood = $('remarkGood');
   var elStatSpent = $('statSpent'), elStatLeft = $('statLeft'), elStatDaily = $('statDaily');
   var elPersonaGrid = $('personaGrid'), elTipsList = $('tipsList');
   var elBudgetInput = $('budgetInput'), elBudgetSaveBtn = $('budgetSaveBtn');
@@ -1509,7 +1575,7 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
   var elDonut = $('donut'), elLegend = $('legend'), elWasteList = $('wasteList');
   var elFormAmount = $('formAmount'), elFormDesc = $('formDesc'), elCatGrid = $('catGrid'), elAddBtn = $('addBtn');
   var elSmsInput = $('smsInput'), elSmsBtn = $('smsBtn'), elSmsResult = $('smsResult');
-  var elItemList = $('itemList'), elItemCount = $('itemCount'), elSampleTag = $('sampleTag');
+  var elItemList = $('itemList'), elItemCount = $('itemCount'), elSampleTag = $('sampleTag'), elFilterChips = $('filterChips');
   var elResetBtn = $('resetBtn'), elMonthLabel = $('monthLabel');
   var elToast = $('toast'), elToastMsg = $('toastMsg'), elToastAction = $('toastAction');
   var elShareBtn = $('shareBtn'), elShareImg = $('shareImg'), elShareSaveLink = $('shareSaveLink');
@@ -1593,6 +1659,18 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
     probAnim = requestAnimationFrame(step);
   }
 
+  /* 착한·필수 소비(기부·후원, 용돈, 경조사·선물, 교육·자기계발, 금융·저축) 칭찬·격려 한마디 */
+  function praiseText(stats, pid){
+    if (!stats.goodCats || !stats.goodCats.length) return '';
+    var top = stats.goodCats.slice(0, 2).map(function(c){ return c.emoji + ' ' + c.name + ' ' + won(c.amount); }).join(', ');
+    var more = stats.goodCats.length > 2 ? ' 외 ' + (stats.goodCats.length - 2) + '종' : '';
+    var total = won(stats.goodTotal);
+    if (pid === 'boss')   return '…흠, ' + top + more + ' ' + total + '은 인정한다. 이런 데 쓰는 놈은 안 망한다.';
+    if (pid === 'mom')    return '아이고, ' + top + more + '에 ' + total + '이나 썼네. 착한 소비는 엄마가 복을 빌어 줄게.';
+    if (pid === 'reaper') return '…' + top + more + ' ' + total + '. 이런 지출은 명부에서 깎아 주마.';
+    return '관상에 따뜻한 기운이 돌아요. ' + top + more + ' ' + total + '은 착한 소비예요. 이런 지출이 복을 불러와요.';
+  }
+
   function renderFortune(stats){
     var p = PERSONAS[state.persona];
     var t = stats.tier;
@@ -1614,6 +1692,9 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
 
     elRemarkWho.textContent = p.emoji + ' ' + p.name;
     elRemarkText.textContent = p.remarks[t.key];
+    var praise = praiseText(stats, state.persona);
+    if (praise){ elRemarkGood.hidden = false; elRemarkGood.textContent = praise; }
+    else { elRemarkGood.hidden = true; elRemarkGood.textContent = ''; }
 
     elStatSpent.textContent = won(stats.spent);
     elStatLeft.textContent = won(stats.remaining);
@@ -1646,11 +1727,21 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
   }
 
   /* ================= 렌더: 가계부 ================= */
+  /* 도넛·범례는 상위 7개 + 나머지 '기타 외' 묶음으로 최대 8줄 (하단 내역·필터 칩에는 18종 전체 표시) */
+  function chartCats(stats){
+    var list = stats.cats || [];
+    if (list.length <= 8) return list.slice();
+    var top = list.slice(0, 7);
+    var restAmt = 0, restPct = 0, restCount = 0;
+    list.slice(7).forEach(function(c){ restAmt += c.amount; restPct += c.pct; restCount++; });
+    top.push({name:'기타 외 ' + restCount + '종', emoji:'📦', color:'#8d8598', amount:restAmt, pct:restPct});
+    return top;
+  }
   function buildDonutSvg(stats){
     var SW = 15, R = 46;
     var segs = '';
     var off = 0;
-    stats.cats.forEach(function(c){
+    chartCats(stats).forEach(function(c){
       var pct = c.pct;
       var gap = pct > 6 ? 1.4 : 0.4;
       var len = Math.max(0.6, pct - gap);
@@ -1683,7 +1774,7 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
 
     elDonut.innerHTML = buildDonutSvg(stats);
     elLegend.innerHTML = '';
-    stats.cats.forEach(function(c){
+    chartCats(stats).forEach(function(c){
       var row = document.createElement('div'); row.className = 'legend-row';
       var dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = c.color;
       var name = document.createElement('span'); name.className = 'l-name'; name.textContent = c.emoji + ' ' + c.name;
@@ -1703,12 +1794,13 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
       elWasteList.appendChild(ew);
     } else {
       stats.wasteItems.slice(0,3).forEach(function(it, i){
-        var cat = CAT[it.cat] || {emoji:'📦'};
+        var cname = itemCatName(it);
+        var cat = CAT[cname] || {emoji:'📦'};
         var row = document.createElement('div'); row.className = 'waste-row';
         var rank = document.createElement('span'); rank.className = 'waste-rank'; rank.textContent = String(i+1);
         var mid = document.createElement('div'); mid.className = 'waste-mid';
         var nm = document.createElement('div'); nm.className = 'waste-name'; nm.textContent = it.desc;
-        var meta = document.createElement('div'); meta.className = 'waste-meta'; meta.textContent = cat.emoji + ' ' + it.cat + ' · ' + mdLabel(it.date);
+        var meta = document.createElement('div'); meta.className = 'waste-meta'; meta.textContent = cat.emoji + ' ' + cname + ' · ' + mdLabel(it.date);
         mid.appendChild(nm); mid.appendChild(meta);
         var right = document.createElement('div'); right.className = 'waste-right';
         var amt = document.createElement('div'); amt.className = 'waste-amt'; amt.textContent = won(it.amount);
@@ -1722,19 +1814,63 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
     var sorted = state.items.slice().sort(function(a,b){
       return (b.date || '').localeCompare(a.date || '') || (b.amount - a.amount);
     });
-    elItemCount.textContent = '(' + state.items.length + '건)';
+    var counts = {}, sums = {};
+    sorted.forEach(function(it){
+      var cn = itemCatName(it);
+      counts[cn] = (counts[cn] || 0) + 1;
+      sums[cn] = (sums[cn] || 0) + it.amount;
+    });
+    if (state.filterCat !== 'all' && !counts[state.filterCat]) state.filterCat = 'all';
+
+    /* 카테고리 필터 칩: 전체 + 이번 달 내역에 있는 카테고리별 건수·합계 */
+    elFilterChips.innerHTML = '';
+    elFilterChips.hidden = !sorted.length;
+    if (sorted.length){
+      var allChip = document.createElement('button');
+      allChip.type = 'button'; allChip.className = 'f-chip'; allChip.dataset.filter = 'all';
+      allChip.setAttribute('aria-pressed', String(state.filterCat === 'all'));
+      var allName = document.createElement('span'); allName.textContent = '전체';
+      var allN = document.createElement('span'); allN.className = 'f-n'; allN.textContent = sorted.length + '건';
+      allChip.appendChild(allName); allChip.appendChild(allN);
+      allChip.addEventListener('click', function(){ state.filterCat = 'all'; render(); });
+      elFilterChips.appendChild(allChip);
+      CATS.forEach(function(c){
+        if (!counts[c.name]) return;
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'f-chip'; b.dataset.filter = c.name;
+        b.setAttribute('aria-pressed', String(state.filterCat === c.name));
+        var em = document.createElement('span'); em.setAttribute('aria-hidden','true'); em.textContent = c.emoji;
+        var nm = document.createElement('span'); nm.textContent = c.name;
+        var n = document.createElement('span'); n.className = 'f-n'; n.textContent = counts[c.name] + '건';
+        var am = document.createElement('span'); am.className = 'f-amt'; am.textContent = won(sums[c.name]);
+        b.appendChild(em); b.appendChild(nm); b.appendChild(n); b.appendChild(am);
+        b.addEventListener('click', function(){ state.filterCat = c.name; render(); });
+        elFilterChips.appendChild(b);
+      });
+    }
+
+    var visible = state.filterCat === 'all' ? sorted : sorted.filter(function(it){
+      return itemCatName(it) === state.filterCat;
+    });
+    elItemCount.textContent = state.filterCat === 'all'
+      ? '(' + sorted.length + '건)'
+      : '(' + state.filterCat + ' ' + visible.length + '건 / 전체 ' + sorted.length + '건)';
     elSampleTag.hidden = state.hasSaved;
     elItemList.innerHTML = '';
     if (!sorted.length){
       var el0 = document.createElement('p'); el0.className = 'empty'; el0.textContent = '아직 기록한 지출이 없어요. 위의 빠른 입력이나 카드 문자 붙여넣기로 첫 지출을 넣어 보세요.';
       elItemList.appendChild(el0);
+    } else if (!visible.length){
+      var elEmpty = document.createElement('p'); elEmpty.className = 'empty'; elEmpty.textContent = '이 카테고리에는 이번 달 지출이 없어요.';
+      elItemList.appendChild(elEmpty);
     } else {
-      sorted.forEach(function(it){
-        var cat = CAT[it.cat] || {emoji:'📦'};
+      visible.forEach(function(it){
+        var cname = itemCatName(it);
+        var cat = CAT[cname] || {emoji:'📦'};
         var row = document.createElement('div'); row.className = 'item-row';
         var mid = document.createElement('div'); mid.style.minWidth = '0';
         var nm = document.createElement('div'); nm.className = 'item-name'; nm.textContent = it.desc;
-        var meta = document.createElement('div'); meta.className = 'item-meta'; meta.textContent = cat.emoji + ' ' + it.cat + ' · ' + mdLabel(it.date);
+        var meta = document.createElement('div'); meta.className = 'item-meta'; meta.textContent = cat.emoji + ' ' + cname + ' · ' + mdLabel(it.date);
         mid.appendChild(nm); mid.appendChild(meta);
         var amt = document.createElement('span'); amt.className = 'item-amt'; amt.textContent = won(it.amount);
         var del = document.createElement('button'); del.type = 'button'; del.className = 'icon-btn danger';
@@ -2409,8 +2545,8 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'chip'; b.dataset.cat = c.name;
       b.setAttribute('aria-pressed', String(c.name === state.formCat));
-      var em = document.createElement('span'); em.setAttribute('aria-hidden','true'); em.textContent = c.emoji;
-      var tx = document.createElement('span'); tx.textContent = c.name;
+      var em = document.createElement('span'); em.className = 'c-emoji'; em.setAttribute('aria-hidden','true'); em.textContent = c.emoji;
+      var tx = document.createElement('span'); tx.className = 'c-name'; tx.textContent = c.name;
       b.appendChild(em); b.appendChild(tx);
       b.addEventListener('click', function(){
         state.formCat = c.name;
@@ -2511,6 +2647,7 @@ textarea.field{resize:vertical;min-height:88px;line-height:1.55;font-size:14.5px
       lsKeys().forEach(function(k){ if (k.indexOf(PREFIX + 'item:') === 0) lsRemove(k); });
       lsRemove(K_INDEX);
       state.hasSaved = false;
+      state.filterCat = 'all';
       state.items = sampleItems();
       state.parsed = [];
       renderParsed();
